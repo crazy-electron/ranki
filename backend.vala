@@ -146,13 +146,13 @@ public class Backend : GLib.Object {
 
     }
 
-    public void sync_collection(Anki.Sync.SyncAuth a_sync_syncauth) throws Error {
+    public void sync_collection(Anki.Sync.SyncAuth a_sync_syncauth, bool sync_media = true) throws Error {
 
         debug("sync_collection %s", a_sync_syncauth.to_string() );
 
         var a_sync_synccollection_req = new Anki.Sync.SyncCollectionRequest() {
             auth = a_sync_syncauth,
-            sync_media = true
+            sync_media = sync_media
         };
         var a_sync_synccollection_res = new Anki.Sync.SyncCollectionResponse();
 
@@ -174,9 +174,12 @@ public class Backend : GLib.Object {
 
             var a_sync_fulluploadordownload_req = new Anki.Sync.FullUploadOrDownloadRequest() {
                 auth = a_sync_syncauth,
-                upload = false,
-                server_usn = a_sync_synccollection_res.server_media_usn
+                upload = false
             };
+            // Anki starts media sync after the full download when this field is present.
+            if (sync_media) {
+                a_sync_fulluploadordownload_req.server_usn = a_sync_synccollection_res.server_media_usn;
+            }
 
             run_command(AnkiRpc.Sync.FULL_UPLOAD_OR_DOWNLOAD, a_sync_fulluploadordownload_req);
             

@@ -296,8 +296,9 @@ public class DeckTreeView : AppView {
                 endpoint = endpoint
             };
 
+            bool sync_media = keyfile.get_boolean ("General", "sync_media");
             yield run_thread<void>(
-                () => backend.sync_collection(a_sync_syncauth)
+                () => backend.sync_collection(a_sync_syncauth, sync_media)
             );
 
             populate_decktree();

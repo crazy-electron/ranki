@@ -144,6 +144,17 @@ public class SettingsView : AppView {
                         </child>
 
                         <child>
+                            <object class="InkRowToggleButton" id="sync_media_toggle">
+                                <property name="label">Sync media</property>
+                                <property name="description">Upload and download images, audio and other card files.</property>
+                            </object>
+                            <packing>
+                                <property name="expand">False</property>
+                                <property name="fill">False</property>
+                            </packing>
+                        </child>
+
+                        <child>
                             <object class="InkRowHScale" id="content_scale">
                                 <property name="label">Scale</property>
                                 <property name="description">Scale card content.</property>
@@ -293,6 +304,18 @@ public class SettingsView : AppView {
 
         bind_settings<double> (keyfile, "General", "scale", content_scale, "value", () => { 
             do_action(AnkiReviewer.AppViewActions.SAVE_SETTINGS);
+        });
+
+        var media_toggle = builder.get_object ("sync_media_toggle") as InkRowToggleButton;
+        bind_settings<bool> (keyfile, "General", "sync_media", media_toggle, "active", () => {
+            do_action (AnkiReviewer.AppViewActions.SAVE_SETTINGS);
+            if (!media_toggle.active) {
+                try {
+                    backend.run_command (AnkiRpc.Sync.ABORT_MEDIA_SYNC, new Anki.Generic.Empty ());
+                } catch (BackendError e) {
+                    warning ("Could not stop media sync: %s", e.message);
+                }
+            }
         });
 
         var ranki_version = store.get_item<string> ("ranki_version");

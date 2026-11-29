@@ -49,10 +49,14 @@ public class ReviewView : AppView {
                     </child>
 
                     <child>
-                    <object class="WebKitWebView" id="card_content">
+                    <object class="InkScrolledWindow" id="card_frame">
                         <property name="no_show_all">True</property>
-                        <property name="zoom_level">2</property>
-                        
+                        <child>
+                            <object class="WebKitWebView" id="card_content">
+                                <property name="zoom_level">2</property>
+                                <property name="visible">True</property>
+                            </object>
+                        </child>
                     </object>
                     <packing>
                         <property name="expand">True</property>
@@ -135,6 +139,7 @@ public class ReviewView : AppView {
 
     }
 
+    private InkScrolledWindow card_frame;
     private WebView card_content;
 
     private Label stats_lbl;
@@ -172,12 +177,8 @@ public class ReviewView : AppView {
         bury_btn.clicked.connect (() => bury_card());
         
 
-        card_content  = builder.get_object ("card_content") as WebView;
-
-        //  card_content.motion_notify_event.connect( () => {
-        //      debug("motion_notify_event");
-        //      return false;
-        //  });
+        card_frame = builder.get_object ("card_frame") as InkScrolledWindow;
+        card_content = builder.get_object ("card_content") as WebView;
 
         var answer_box  = builder.get_object ("answer_box") as HBox;
         answer_box.height_request = (int) (90 * scaling);
@@ -235,7 +236,7 @@ public class ReviewView : AppView {
         good_btn.hide();
         easy_btn.hide();
 
-        //show_answer_btn.hide();
+        show_answer_btn.hide();
 
         var queued_req = new Anki.Scheduler.GetQueuedCardsRequest(){
             fetch_limit = 1,
@@ -249,7 +250,7 @@ public class ReviewView : AppView {
         if (queued.cards.length() == 0) {
             debug("Congrats");
             
-            card_content.hide();
+            card_frame.hide();
 
             queued_card = null;
             return;
@@ -278,7 +279,7 @@ public class ReviewView : AppView {
 
         bury_btn.show();
 
-        card_content.show();
+        card_frame.show();
 
         string html_content = "";
 
@@ -298,7 +299,7 @@ public class ReviewView : AppView {
         html_content += "    </body>";
         html_content += "</html>";
 
-        card_content.load_html_string (html_content, base_uri);
+        load_card_html (html_content);
 
         string stats_lbl_text = "";
         stats_lbl_text += (queued_card.card.queue == Anki.Scheduler.QueuedCards.Queue.NEW) ? @"<u>$(queued.new_count)</u>" : @"$(queued.new_count)";
@@ -346,7 +347,7 @@ public class ReviewView : AppView {
 
         debug(@"html_content $html_content");
 
-        card_content.load_html_string (html_content, base_uri);
+        load_card_html (html_content);
 
         again_btn.show();
         hard_btn.show();
@@ -362,6 +363,11 @@ public class ReviewView : AppView {
         
         debug (@"milliseconds_taken $(milliseconds_taken)");
 
+    }
+
+    private void load_card_html (string html) {
+        card_frame.scroll_to_top ();
+        card_content.load_html_string (html, base_uri);
     }
 
     private void answer_card(Anki.Scheduler.CardAnswer.Rating rating) {

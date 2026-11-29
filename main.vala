@@ -56,6 +56,12 @@ public class AnkiReviewer : Window {
 
         keyfile = new KeyFile ();
         keyfile.load_from_file ( config_file , KeyFileFlags.KEEP_COMMENTS); // relative to shell?? ( internal realpath )
+        // Older installations always synced media and have no key for this preference.
+        try {
+            keyfile.get_boolean ("General", "sync_media");
+        } catch (KeyFileError e) {
+            keyfile.set_boolean ("General", "sync_media", true);
+        }
 
         // collection.anki2 collection.media collection.media.db2
         var collection_dir = keyfile.get_string ("General", "collection_dir");
@@ -368,6 +374,8 @@ public class AnkiReviewer : Window {
 
     public static int main (string[] args) {
         Gtk.init (ref args);
+    
+        InkScrolledWindow.touch_device = FBInk.detect_touch_device ();
 
         {
             var _webview = new WebKit.WebView ();

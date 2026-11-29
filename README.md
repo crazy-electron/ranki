@@ -31,7 +31,7 @@ It talks to the actual backend.
 - New: now you can set custom sync server
 - New: MathJax support, download pack on settings menu.
 - Sync decks
-- Download media (see below)
+- Optionally sync card media
 - Review cards
 - Bury cards
 
@@ -39,8 +39,7 @@ It talks to the actual backend.
 
 ## Important Warnings
 
-- Sync will download **all media** linked to your decks to your Kindle storage.  
-  If your collection has large images/audio, check your media size first.
+- **Settings → Sync media** is on by default. Large media collections can take up substantial Kindle storage. Turn it off to sync only your collection and review progress. Files already on the Kindle stay available. Turn it back on and tap **Sync** to resume media transfers.
 
 Data is stored at: `/mnt/us/anki_data`
 
