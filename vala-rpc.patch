@@ -1,0 +1,40 @@
+--- a/rslib/rust_interface.rs
++++ b/rslib/rust_interface.rs
+@@ -63,14 +63,36 @@
+         render_delegating_backend_methods(service, buf);
+         render_individual_service_run_method_for_backend(buf, service);
+     }
++    let dispatch = backend_services.iter();
++    write_vala_rpc_methods(dispatch.clone())?;
+     render_top_level_run_method(
+-        backend_services.iter().map(|s| (s.index, s.name.as_str())),
++        dispatch.map(|s| (s.index, s.name.as_str())),
+         "&self",
+         "crate::backend::Backend",
+         buf,
+     );
+
++    Ok(())
++}
++
++fn write_vala_rpc_methods<'a>(services: impl Iterator<Item = &'a BackendService>) -> Result<()> {
++    let mut buf = String::from("// Generated from Anki's backend dispatch table.\n");
++    for service in services {
++        let namespace = service.name.trim_start_matches("Backend").trim_end_matches("Service");
++        writeln!(buf, "namespace AnkiRpc.{namespace} {{")?;
++        for method in service.all_methods() {
++            writeln!(
++                buf,
++                "    public const AnkiRpc.Method {} = {{ {}, {} }};",
++                method.name.to_ascii_uppercase(),
++                service.index,
++                method.index,
++            )?;
++        }
++        buf.push_str("}\n");
++    }
++    write_file_if_changed("../out/ranki_rpc.vala", buf)?;
+     Ok(())
+ }
+
+ fn format_code(code: String) -> Result<String> {

@@ -1,5 +1,14 @@
 using GLib;
 
+namespace AnkiRpc {
+    [SimpleType]
+    [CCode (has_type_id = false)]
+    public struct Method {
+        public uint32 service;
+        public uint32 method;
+    }
+}
+
 public errordomain BackendError {
     FAILED
 }
@@ -83,7 +92,7 @@ public class Backend : GLib.Object {
         }
     }
 
-    public void run_command(uint32 service, uint32 method, Protobuf.Message request, Protobuf.Message? output = null) throws BackendError {
+    public void run_command(AnkiRpc.Method rpc, Protobuf.Message request, Protobuf.Message? output = null) throws BackendError {
         lock (backend) {
 
             var dreq_enc = new Protobuf.EncodeBuffer ();
@@ -92,8 +101,8 @@ public class Backend : GLib.Object {
 
             var res = anki_backend_command (
                 backend,
-                service,
-                method,
+                rpc.service,
+                rpc.method,
                 dreq_enc.data,
                 dreq_enc.data.length
             );
@@ -139,23 +148,6 @@ public class Backend : GLib.Object {
 
     public void sync_collection(Anki.Sync.SyncAuth a_sync_syncauth) throws Error {
 
-        //  Thread.usleep (2 * 1000 * 1000);
-
-        //  return;
-        //  var a_sync_synclogin_req = new Anki.Sync.SyncLoginRequest() {
-        //      username = "<username>",
-        //      password = "<password>",
-        //      endpoint = "https://ankiweb.net/"
-        //  };
-        //  var a_sync_syncauth = new Anki.Sync.SyncAuth();
-
-        //  run_command( 1, 3, a_sync_synclogin_req, a_sync_syncauth);
-
-        //  var a_sync_syncauth = new Anki.Sync.SyncAuth() {
-        //      hkey = hkey,
-        //      endpoint = "https://ankiweb.net/"
-        //  };
-
         debug("sync_collection %s", a_sync_syncauth.to_string() );
 
         var a_sync_synccollection_req = new Anki.Sync.SyncCollectionRequest() {
@@ -164,7 +156,7 @@ public class Backend : GLib.Object {
         };
         var a_sync_synccollection_res = new Anki.Sync.SyncCollectionResponse();
 
-        run_command( 1, 5, a_sync_synccollection_req, a_sync_synccollection_res);
+        run_command(AnkiRpc.Sync.SYNC_COLLECTION, a_sync_synccollection_req, a_sync_synccollection_res);
 
         debug("a_sync_synccollection_res %s", a_sync_synccollection_res.to_string() );
 
@@ -186,12 +178,9 @@ public class Backend : GLib.Object {
                 server_usn = a_sync_synccollection_res.server_media_usn
             };
 
-            run_command( 1, 6, a_sync_fulluploadordownload_req);
+            run_command(AnkiRpc.Sync.FULL_UPLOAD_OR_DOWNLOAD, a_sync_fulluploadordownload_req);
             
         }
     }    
 
-    // could be generated inside anki build a .vala as pylib/_backend_generated.py is for python
-    // instead of hard coding services and method indexes on run_command
-    
 }

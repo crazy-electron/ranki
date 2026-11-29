@@ -105,7 +105,31 @@ public class AnkiReviewer : Window {
 
         set_main_view( typeof (DeckTreeView) );
 
-        check_updates();
+        if (RANKI_VERSION != "dev") {
+            check_updates();
+        }
+    }
+
+    private bool is_newer_release (string? latest, string installed) {
+        var stable_tag = /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*))?\z/;
+        if (latest == null || !stable_tag.match (latest) || !stable_tag.match (installed)) {
+            return false;
+        }
+
+        var candidate = latest.substring (1).split (".");
+        var current = installed.substring (1).split (".");
+        for (int i = 0; i < 3; i++) {
+            string a = i < candidate.length ? candidate[i] : "0";
+            string b = i < current.length ? current[i] : "0";
+
+            if (a.length != b.length) {
+                return a.length > b.length;
+            }
+            if (a != b) {
+                return a > b;
+            }
+        }
+        return false;
     }
 
     public async void check_updates () {
@@ -127,7 +151,7 @@ public class AnkiReviewer : Window {
 
             var latest_version = root.get_string_member ("tag_name");
 
-            if ( latest_version.collate( RANKI_VERSION ) > 0) {
+            if (is_newer_release (latest_version, RANKI_VERSION)) {
                 store.set_item<string> ("new_version", latest_version);
             }
 

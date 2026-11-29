@@ -203,7 +203,7 @@ public class DeckTreeView : AppView {
 
         var dtree_node = new Anki.Decks.DeckTreeNode();
 
-        backend.run_command( 7, 4, dtree_req, dtree_node);
+        backend.run_command(AnkiRpc.Decks.DECK_TREE, dtree_req, dtree_node);
 
         // debug("dtree_node %s", dtree_node.to_string() );
 

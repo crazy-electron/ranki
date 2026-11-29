@@ -219,7 +219,7 @@ public class ReviewView : AppView {
 
         var selected_deck_id_req = new Anki.Decks.DeckId(){ did = deck_id };
 
-        backend.run_command( 7, 22, selected_deck_id_req);
+        backend.run_command(AnkiRpc.Decks.SET_CURRENT_DECK, selected_deck_id_req);
 
         next_card();
 
@@ -244,7 +244,7 @@ public class ReviewView : AppView {
 
         var queued = new Anki.Scheduler.QueuedCards();
 
-        backend.run_command( 13, 3, queued_req, queued);
+        backend.run_command(AnkiRpc.Scheduler.GET_QUEUED_CARDS, queued_req, queued);
 
         if (queued.cards.length() == 0) {
             debug("Congrats");
@@ -268,7 +268,7 @@ public class ReviewView : AppView {
 
         var rresp = new Anki.Card_rendering.RenderCardResponse();
 
-        backend.run_command( 27, 6, rreq, rresp);
+        backend.run_command(AnkiRpc.CardRendering.RENDER_EXISTING_CARD, rreq, rresp);
 
         card_question_text = rresp.question_nodes.length() > 0 ? rresp.question_nodes.nth_data(0).text : "";
         card_answer_text   = rresp.answer_nodes.length() > 0 ? rresp.answer_nodes.nth_data(0).text : "";
@@ -312,7 +312,7 @@ public class ReviewView : AppView {
 
         var next_states = new Anki.Generic.StringList();
 
-        backend.run_command( 13, 24, queued_card.states, next_states);
+        backend.run_command(AnkiRpc.Scheduler.DESCRIBE_NEXT_STATES, queued_card.states, next_states);
 
         again_btn.set_label( next_states.vals.nth_data(Anki.Scheduler.CardAnswer.Rating.AGAIN).replace("\u2068", "").replace("\u2069", "") + "\nAgain" );
         hard_btn.set_label( next_states.vals.nth_data(Anki.Scheduler.CardAnswer.Rating.HARD).replace("\u2068", "").replace("\u2069", "") + "\nHard" );
@@ -397,7 +397,7 @@ public class ReviewView : AppView {
 
         var op_changes = new Anki.Collection.OpChanges();
 
-        backend.run_command( 13, 4, card_answer, op_changes);
+        backend.run_command(AnkiRpc.Scheduler.ANSWER_CARD, card_answer, op_changes);
 
         debug("op_changes %s", op_changes.to_string());
 
@@ -421,7 +421,7 @@ public class ReviewView : AppView {
 
         var op_changes_count = new Anki.Collection.OpChangesWithCount();
 
-        backend.run_command( 13, 14, bury_req, op_changes_count);
+        backend.run_command(AnkiRpc.Scheduler.BURY_OR_SUSPEND_CARDS, bury_req, op_changes_count);
 
         debug("op_changes %s", op_changes_count.to_string());
 

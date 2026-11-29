@@ -455,7 +455,7 @@ public class SettingsView : AppView {
             var a_sync_syncauth = new Anki.Sync.SyncAuth();
 
             yield run_thread<void>(
-                () => backend.run_command( 1, 3, a_sync_synclogin_req, a_sync_syncauth)
+                () => backend.run_command(AnkiRpc.Sync.SYNC_LOGIN, a_sync_synclogin_req, a_sync_syncauth)
             );
             
             debug("a_sync_syncauth %s", a_sync_syncauth.to_string());
